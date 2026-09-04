@@ -107,4 +107,25 @@ describe("Blockchain", () => {
       blockchain.addTransaction(duplicateRegistration)
     ).toThrow("Product is already registered");
   });
+
+  it("should mine pending transactions into a new block", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    });
+
+    const minedBlock = blockchain.minePendingTransactions(1);
+
+    expect(blockchain.chain).toHaveLength(2);
+    expect(minedBlock.data).toHaveLength(1);
+    expect(minedBlock.data[0].serialNumber).toBe("ROLEX-SUB-9981");
+    expect(blockchain.pendingTransactions).toHaveLength(0);
+    expect(minedBlock.previousHash).toBe(blockchain.chain[0].hash);
+    expect(minedBlock.hash.startsWith("0")).toBe(true);
+  });
 });
