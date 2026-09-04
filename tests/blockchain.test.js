@@ -83,4 +83,28 @@ describe("Blockchain", () => {
     expect(blockchain.pendingTransactions).toHaveLength(2);
     expect(blockchain.pendingTransactions[1]).toEqual(validTransfer);
   });
+
+  it("should reject registering the same product twice", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    });
+
+    const duplicateRegistration = {
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "FakeManufacturer",
+      timestamp: 1772188900000
+    };
+
+    expect(() =>
+      blockchain.addTransaction(duplicateRegistration)
+    ).toThrow("Product is already registered");
+  });
 });
