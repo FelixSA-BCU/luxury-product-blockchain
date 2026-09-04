@@ -58,4 +58,29 @@ describe("Blockchain", () => {
       "Only the current owner can transfer this product"
     );
   });
+
+  it("should allow the current owner to transfer the product", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Barbie",
+      timestamp: 1772188800000
+    });
+
+    const validTransfer = {
+      serialNumber: "ROLEX-SUB-9981",
+      action: "TRANSFER",
+      fromAddress: "Barbie",
+      toAddress: "CollectorA",
+      timestamp: 1772188900000
+    };
+
+    blockchain.addTransaction(validTransfer);
+
+    expect(blockchain.pendingTransactions).toHaveLength(2);
+    expect(blockchain.pendingTransactions[1]).toEqual(validTransfer);
+  });
 });
