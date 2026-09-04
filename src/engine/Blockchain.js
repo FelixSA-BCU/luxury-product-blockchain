@@ -20,6 +20,30 @@ class Blockchain {
   }
 
   addTransaction(transaction) {
+    if (transaction.action === "TRANSFER") {
+      const productTransactions = [
+        ...this.chain.flatMap((block) => block.data),
+        ...this.pendingTransactions
+      ].filter(
+        (tx) => tx.serialNumber === transaction.serialNumber
+      );
+
+      if (productTransactions.length === 0) {
+        throw new Error("Product does not exist");
+      }
+
+      const latestTransaction =
+        productTransactions[productTransactions.length - 1];
+
+      const currentOwner = latestTransaction.toAddress;
+
+      if (transaction.fromAddress !== currentOwner) {
+        throw new Error(
+          "Only the current owner can transfer this product"
+        );
+      }
+    }
+
     this.pendingTransactions.push(transaction);
   }
 }
