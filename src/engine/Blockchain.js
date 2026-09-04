@@ -20,14 +20,20 @@ class Blockchain {
   }
 
   addTransaction(transaction) {
-    if (transaction.action === "TRANSFER") {
-      const productTransactions = [
-        ...this.chain.flatMap((block) => block.data),
-        ...this.pendingTransactions
-      ].filter(
-        (tx) => tx.serialNumber === transaction.serialNumber
-      );
+    const productTransactions = [
+      ...this.chain.flatMap((block) => block.data),
+      ...this.pendingTransactions
+    ].filter(
+      (tx) => tx.serialNumber === transaction.serialNumber
+    );
 
+    if (transaction.action === "REGISTER") {
+      if (productTransactions.length > 0) {
+        throw new Error("Product is already registered");
+      }
+    }
+
+    if (transaction.action === "TRANSFER") {
       if (productTransactions.length === 0) {
         throw new Error("Product does not exist");
       }
