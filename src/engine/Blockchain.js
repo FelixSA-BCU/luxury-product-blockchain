@@ -52,6 +52,22 @@ class Blockchain {
 
     this.pendingTransactions.push(transaction);
   }
+  
+  minePendingTransactions(difficulty) {
+    const newBlock = new Block(
+      this.chain.length,
+      Date.now(),
+      [...this.pendingTransactions],
+      this.getLatestBlock().hash
+    );
+
+    newBlock.mineBlock(difficulty);
+
+    this.chain.push(newBlock);
+    this.pendingTransactions = [];
+
+    return newBlock;
+  }
 }
 
 export default Blockchain;
