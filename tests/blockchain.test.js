@@ -17,4 +17,21 @@ describe("Blockchain", () => {
 
     expect(latestBlock).toBe(blockchain.chain[0]);
   });
+
+  it("should add a valid REGISTER transaction to pending transactions", () => {
+    const blockchain = new Blockchain();
+
+    const transaction = {
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    };
+
+    blockchain.addTransaction(transaction);
+
+    expect(blockchain.pendingTransactions).toHaveLength(1);
+    expect(blockchain.pendingTransactions[0]).toEqual(transaction);
+  });
 });
