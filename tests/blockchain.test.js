@@ -128,4 +128,38 @@ describe("Blockchain", () => {
     expect(minedBlock.previousHash).toBe(blockchain.chain[0].hash);
     expect(minedBlock.hash.startsWith("0")).toBe(true);
   });
+
+  it("should validate an untampered blockchain", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    });
+
+    blockchain.minePendingTransactions(1);
+
+    expect(blockchain.isChainValid()).toBe(true);
+  });
+
+  it("should detect a tampered blockchain", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-SUB-9981",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    });
+  
+  blockchain.minePendingTransactions(1);
+
+    blockchain.chain[1].data[0].toAddress = "Hacker";
+
+    expect(blockchain.isChainValid()).toBe(false);
+  });
 });
