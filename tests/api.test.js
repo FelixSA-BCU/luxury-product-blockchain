@@ -29,4 +29,35 @@ describe("Blockchain API", () => {
     expect(response.body).toHaveProperty("transaction");
     expect(response.body.transaction).toEqual(transaction);
   });
+
+  it("POST /api/transactions should return 422 for an invalid transfer", async () => {
+    const registerTransaction = {
+      serialNumber: "ROLEX-SUB-2001",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Barbie",
+      timestamp: 1772188800000
+    };
+
+    await request(app)
+      .post("/api/transactions")
+      .send(registerTransaction);
+
+    const invalidTransfer = {
+      serialNumber: "ROLEX-SUB-2001",
+      action: "TRANSFER",
+      fromAddress: "Ken",
+      toAddress: "CollectorA",
+      timestamp: 1772188900000
+    };
+
+    const response = await request(app)
+      .post("/api/transactions")
+      .send(invalidTransfer);
+
+    expect(response.status).toBe(422);
+    expect(response.body).toEqual({
+      error: "Only the current owner can transfer this product"
+    });
+  });
 });
