@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import stableStringify from "../utils/stableStringify.js";
 
 class Block {
   constructor(index, timestamp, data, previousHash = "") {
@@ -14,7 +15,7 @@ class Block {
     const blockData =
       this.index +
       this.timestamp +
-      JSON.stringify(this.data) +
+      stableStringify(this.data) +
       this.previousHash +
       this.nonce;
 
