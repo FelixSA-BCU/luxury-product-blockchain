@@ -60,4 +60,27 @@ describe("Blockchain API", () => {
       error: "Only the current owner can transfer this product"
     });
   });
+
+  it("POST /api/mine should mine pending transactions into a new block", async () => {
+    const transaction = {
+      serialNumber: "ROLEX-GMT-3001",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    };
+
+    await request(app)
+      .post("/api/transactions")
+      .send(transaction);
+
+    const response = await request(app)
+      .post("/api/mine");
+
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty("message");
+    expect(response.body).toHaveProperty("block");
+    expect(response.body.block.data).toContainEqual(transaction);
+    expect(response.body.block.hash.startsWith("0")).toBe(true);
+  });
 });
