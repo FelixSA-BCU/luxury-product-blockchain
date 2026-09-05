@@ -83,4 +83,51 @@ describe("Blockchain API", () => {
     expect(response.body.block.data).toContainEqual(transaction);
     expect(response.body.block.hash.startsWith("0")).toBe(true);
   });
+
+  it("GET /api/verify/:id should return product history and current owner", async () => {
+    const registerTransaction = {
+      serialNumber: "ROLEX-DAYTONA-4001",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    };
+
+    const transferTransaction = {
+      serialNumber: "ROLEX-DAYTONA-4001",
+      action: "TRANSFER",
+      fromAddress: "Rolex",
+      toAddress: "CollectorA",
+      timestamp: 1772188900000
+    };
+
+    await request(app)
+      .post("/api/transactions")
+      .send(registerTransaction);
+
+    await request(app)
+      .post("/api/transactions")
+      .send(transferTransaction);
+
+    await request(app)
+      .post("/api/mine");
+
+    const response = await request(app)
+      .get("/api/verify/ROLEX-DAYTONA-4001");
+
+    expect(response.status).toBe(200);
+    expect(response.body.serialNumber).toBe("ROLEX-DAYTONA-4001");
+    expect(response.body.currentOwner).toBe("CollectorA");
+    expect(response.body.history).toHaveLength(2);
+  });
+
+  it("GET /api/verify/:id should return 404 for an unknown product", async () => {
+    const response = await request(app)
+      .get("/api/verify/UNKNOWN-PRODUCT");
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: "Product not found"
+    });
+  });
 });
