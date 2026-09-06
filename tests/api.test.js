@@ -156,4 +156,23 @@ describe("Blockchain API", () => {
       error: "Route not found"
     });
   });
+
+  it("POST /api/transactions should return 400 for an invalid action", async () => {
+    const invalidTransaction = {
+      serialNumber: "ROLEX-INVALID-5001",
+      action: "HACK",
+      fromAddress: null,
+      toAddress: "Someone",
+      timestamp: 1772188800000
+    };
+
+    const response = await request(app)
+      .post("/api/transactions")
+      .send(invalidTransaction);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: "Invalid transaction action"
+    });
+  });
 });
