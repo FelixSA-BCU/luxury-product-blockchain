@@ -130,4 +130,20 @@ describe("Blockchain API", () => {
       error: "Product not found"
     });
   });
+
+  it("POST /api/transactions should return 400 for missing required fields", async () => {
+    const invalidTransaction = {
+      action: "REGISTER",
+      toAddress: "Rolex"
+    };
+
+    const response = await request(app)
+      .post("/api/transactions")
+      .send(invalidTransaction);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: "Missing required transaction fields"
+    });
+  });
 });
