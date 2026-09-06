@@ -146,4 +146,14 @@ describe("Blockchain API", () => {
       error: "Missing required transaction fields"
     });
   });
+
+  it("should return 404 for an unknown API route", async () => {
+    const response = await request(app)
+      .get("/api/does-not-exist");
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: "Route not found"
+    });
+  });
 });
