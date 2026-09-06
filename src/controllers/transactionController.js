@@ -24,6 +24,14 @@ export function createTransaction(req, res, next) {
       throw error;
     }
 
+    const allowedActions = ["REGISTER", "TRANSFER"];
+
+    if (!allowedActions.includes(action)) {
+      const error = new Error("Invalid transaction action");
+      error.statusCode = 400;
+      throw error;
+    }
+
     blockchain.addTransaction(transaction);
 
     res.status(201).json({
