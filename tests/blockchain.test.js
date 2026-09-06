@@ -162,4 +162,28 @@ describe("Blockchain", () => {
 
     expect(blockchain.isChainValid()).toBe(false);
   });
+
+  it("should reject a block that does not satisfy Proof-of-Work difficulty", () => {
+    const blockchain = new Blockchain();
+
+    blockchain.addTransaction({
+      serialNumber: "ROLEX-POW-6001",
+      action: "REGISTER",
+      fromAddress: null,
+      toAddress: "Rolex",
+      timestamp: 1772188800000
+    });
+
+    blockchain.minePendingTransactions(1);
+  
+    const block = blockchain.chain[1];
+
+    do {
+      block.nonce++;
+      block.hash = block.calculateHash();
+    } while (block.hash.startsWith("0"));
+
+    expect(block.hash).not.toMatch(/^0/);
+    expect(blockchain.isChainValid(1)).toBe(false);
+  });
 });
