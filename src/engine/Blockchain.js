@@ -69,7 +69,9 @@ class Blockchain {
     return newBlock;
   }
 
-  isChainValid() {
+  isChainValid(difficulty = 1) {
+    const target = "0".repeat(difficulty);
+
     for (let i = 1; i < this.chain.length; i++) {
       const currentBlock = this.chain[i];
       const previousBlock = this.chain[i - 1];
@@ -79,6 +81,10 @@ class Blockchain {
       }
 
       if (currentBlock.previousHash !== previousBlock.hash) {
+        return false;
+      }
+
+      if (!currentBlock.hash.startsWith(target)) {
         return false;
       }
     }
